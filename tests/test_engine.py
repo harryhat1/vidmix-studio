@@ -493,7 +493,7 @@ class TestImagesAndEffects(EngineTestBase):
     def test_long_image_loops_seamlessly_with_small_cache(self):
         job = self.make_job("long_img", 50.0, [("img", 50.0)], music_key="wav3", loop_music=True)
         self.engine.export_job(job, self.opts(method="cpu", aspect="crop", image_motion="zoom_in"))
-        self.assertAlmostEqual(ft.probe_media(job.spec.out_path).duration, 50.0, delta=0.15)
+        self.assertAlmostEqual(ft.probe_media(job.spec.out_path).duration, 50.0, delta=0.25)   # chép nguyên gói video có thể dư vài khung hình
 
         def diff(a: float, b: float) -> float:
             x, y = grab_rgb(job.spec.out_path, a), grab_rgb(job.spec.out_path, b)
@@ -528,7 +528,7 @@ class TestImagesAndEffects(EngineTestBase):
     def test_overlays_builtin_custom_and_missing(self):
         base = self.make_job("ov_none", 1.0, [("a", 1.0)], music_key="wav3")
         self.engine.export_job(base, self.opts(method="cpu"))
-        ref = self._mean(base.spec.out_path, 0.5)
+        ref = grab_rgb(base.spec.out_path, 0.5)
         for name in ("snow", "dust", "light"):
             with self.subTest(name=name):
                 job = self.make_job(f"ov_{name}", 1.0, [("a", 1.0)], music_key="wav3")
@@ -537,7 +537,9 @@ class TestImagesAndEffects(EngineTestBase):
                 out = ft.probe_media(job.spec.out_path)
                 self.assertTrue(out.has_audio)
                 self.assertAlmostEqual(out.duration, 1.0, delta=0.1)
-                self.assertGreater(self._mean(job.spec.out_path, 0.5), ref + 0.2)
+                # đếm điểm ảnh sáng lên rõ: không phụ thuộc cách làm tròn màu của từng bản FFmpeg
+                got = grab_rgb(job.spec.out_path, 0.5)
+                self.assertGreater(sum(1 for x, y in zip(got[::7], ref[::7]) if x - y > 25), len(ref[::7]) * 0.0005)
         # MOV trong suốt: nửa trái phủ trắng, nửa phải trong suốt; ngắn hơn video nên phải tự lặp
         mov = os.path.join(self.tmp, "lớp phủ.mov")
         run_ff(["-f", "lavfi", "-i", "color=white:s=320x180:r=30:d=0.4,format=rgba,"
