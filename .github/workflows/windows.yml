@@ -32,9 +32,7 @@ jobs:
 
       - name: Prepare FFmpeg in bin/
         run: |
-          New-Item -ItemType Directory -Force -Path bin | Out-Null
-          Copy-Item (Get-Command ffmpeg).Source bin\ffmpeg.exe -Force
-          Copy-Item (Get-Command ffprobe).Source bin\ffprobe.exe -Force
+          .\Setup-FFmpeg.ps1
           .\bin\ffmpeg.exe -hide_banner -version | Select-Object -First 1
 
       - name: Unit + engine tests
