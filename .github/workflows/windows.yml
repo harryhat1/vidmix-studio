@@ -1,65 +1,73 @@
-name: Build Windows portable
+name: Windows build
+
 on:
-  workflow_dispatch:
-    inputs:
-      publish:
-        description: "Publish portable ZIP to GitHub Releases"
-        type: boolean
-        default: false
-      tag:
-        description: "Release version (e.g. v1.0.0)"
-        type: string
-        default: v1.0.0
   push:
-    tags: ['v*']
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
-  build:
+  test-and-build:
     runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install and validate FFmpeg
+    defaults:
+      run:
         shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
         run: |
-          ./Setup-FFmpeg.ps1
-          ./bin/ffmpeg.exe -version
-          ./bin/ffprobe.exe -version
-          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $PWD 'bin')
-      - name: Run engine tests
-        run: python -m unittest discover -s tests -v
-      - name: Build portable executable
-        shell: pwsh
-        run: ./scripts/build-windows.ps1 -Python python
-      - name: Package portable
-        shell: pwsh
-        run: Compress-Archive -Path dist/RandomVideoMixer -DestinationPath RandomVideoMixer-Windows.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: RandomVideoMixer-Windows
-          path: RandomVideoMixer-Windows.zip
-          if-no-files-found: error
-  release:
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish)
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: RandomVideoMixer-Windows
-      - name: Publish release asset
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-build.txt
+
+      - name: Prepare FFmpeg in bin/
+        run: |
+          New-Item -ItemType Directory -Force -Path bin | Out-Null
+          Copy-Item (Get-Command ffmpeg).Source bin\ffmpeg.exe -Force
+          Copy-Item (Get-Command ffprobe).Source bin\ffprobe.exe -Force
+          .\bin\ffmpeg.exe -hide_banner -version | Select-Object -First 1
+
+      - name: Unit + engine tests
         env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+          PYTHONIOENCODING: utf-8
+        run: python -m unittest discover -s tests -v
+
+      - name: UI smoke test (offscreen, exports real sample videos)
+        env:
+          PYTHONIOENCODING: utf-8
+          QT_QPA_PLATFORM: offscreen
+          QT_QPA_FONTDIR: C:\Windows\Fonts
+        run: python scripts/ui_smoke_test.py
+
+      - name: Build portable Windows package
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows.ps1 -SkipInstall
+
+      - name: Self-test portable build (offscreen)
+        env:
+          QT_QPA_PLATFORM: offscreen
         run: |
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid release version"; exit 1; }
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" RandomVideoMixer-Windows.zip --repo "$GITHUB_REPOSITORY"
-          else
-            gh release create "$RELEASE_TAG" RandomVideoMixer-Windows.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Random Video Mixer $RELEASE_TAG" --generate-notes
-          fi
+          $out = Join-Path $env:RUNNER_TEMP "selftest.json"
+          $env:VIDMIX_DATA_DIR = Join-Path $env:RUNNER_TEMP "vidmix_selftest_data"
+          $p = Start-Process -FilePath "dist\VidMixStudio\VidMixStudio.exe" -ArgumentList "--self-test", "`"$out`"" -Wait -PassThru
+          Get-Content $out -Encoding UTF8 -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "Self-test thất bại (mã $($p.ExitCode))" }
+
+      - name: Upload portable app
+        uses: actions/upload-artifact@v4
+        with:
+          name: VidMixStudio-win64-portable
+          path: |
+            dist/VidMixStudio/
+            dist/VidMixStudio-*-win64.zip
+          if-no-files-found: error
+          retention-days: 14
