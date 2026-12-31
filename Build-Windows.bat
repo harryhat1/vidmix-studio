@@ -1,10 +1,7 @@
 @echo off
+chcp 65001 >nul
 cd /d "%~dp0"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\build-windows.ps1"
-if errorlevel 1 (
-  echo Build failed. See errors above.
-  pause
-  exit /b 1
-)
-echo Build ready in dist\RandomVideoMixer
+title VidMix Studio - Dong goi ban Windows
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\build-windows.ps1" %*
+echo.
 pause

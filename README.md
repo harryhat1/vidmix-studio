@@ -1,125 +1,277 @@
-# Random Video Mixer — v1.3.0
+# VidMix Studio 1.11.0
 
-**v1.3.0:** Thêm tùy chọn khi video khác tỷ lệ khung (ví dụ 21:9 vào khung 16:9): Viền đen, Cắt đầy khung hoặc Nền mờ. Hoàn tất file bằng đổi tên thay vì sao chép, giảm dung lượng ổ đĩa cần khi xuất và nhanh hơn với video dài. Lăn chuột trên menu và ô số chỉ cuộn trang, không còn đổi nhầm cài đặt; click để mở menu rồi chọn. Đọc kho source nhiều file nhanh hơn: đọc song song, hiện tiến độ và nhớ kết quả cho lần sau (chỉ đọc lại file mới hoặc đã đổi).
+Ứng dụng Windows **offline** để ghép ngẫu nhiên các clip video ngắn thành video dài và **xuất hàng loạt, mỗi bài nhạc một video**. Viết bằng Python + PySide6 + FFmpeg.
 
-**v1.2.0:** Giao diện Emerald xanh lá, bố cục bốn thẻ đơn giản, tùy chọn nâng cao thu gọn, tổng quan và nút xuất luôn nhìn thấy. Tắt nhạc nền sẽ khóa toàn bộ phần nhạc mà vẫn giữ danh sách; có thể xuất theo số lượng hoặc nhập tên hàng loạt, xem trước tên, thêm tiền/hậu tố đúng từng ký tự.
+> Repository này trước đây là **Random Video Mixer**. Bản cũ vẫn tải được trong [Releases](https://github.com/harryhat1/vidmix-studio/releases) (v1.3.0 trở về trước).
 
-**v1.1.1:** Hàng đợi hiển thị bộ mã hóa thực tế, thời gian xử lý và giờ hoàn thành dự kiến từng video, tổng ước tính và tổng thời gian đã chạy. Ước tính được cập nhật theo tiến độ thực tế, không lấy thời lượng video làm thời gian render.
+- Không watermark, không upload lên máy chủ.
+- Không sửa, không xóa clip hay file nhạc gốc; mọi thứ chạy cục bộ trên máy bạn.
+- Giao diện tiếng Việt, có theme **Tối / Sáng / Hệ thống** và 7 màu nhấn (mặc định: Tối + Xanh lục bảo). Chỉnh **cỡ chữ** (Nhỏ / Vừa / Lớn / Rất lớn) bằng nút **A− / A+** ở góc phải trên, phím Ctrl + / Ctrl −, hoặc trong Cài đặt.
 
-**v1.1.0:** Giao diện Qt neon mới, sidebar, thẻ cấu hình bo góc, danh sách nhạc có kéo thả và nghe thử, tổng thời lượng trực tiếp. Giữ nguyên engine FFmpeg và tương thích data từ v1.0.x.
+---
 
-Ứng dụng Windows để ghép ngẫu nhiên các clip ngắn thành video dài, xuất hàng loạt theo từng bài nhạc. Không hiệu ứng chuyển cảnh, không upload lên máy chủ, không sửa hoặc xóa source gốc.
+## 1. Tính năng
 
-## Cài đặt bản portable (Windows 10/11 64-bit)
+### Nguồn video
+- Thêm **file** hoặc **thư mục** (kéo thả hoặc nút bấm); quét đệ quy tùy chọn.
+- Hỗ trợ MP4, MOV, MKV, AVI, WebM, M4V, MTS, TS, WMV, MPG, MPEG, FLV, 3GP.
+- Tự **bỏ trùng** đường dẫn, **bỏ qua file hỏng / không có hình** kèm lý do trong nhật ký, **bỏ qua clip nằm trong thư mục xuất** (tránh lấy video đã xuất làm nguyên liệu).
+- **Cache thông tin probe** (ffprobe) theo đường dẫn + kích thước + thời gian sửa → lần mở sau quét rất nhanh.
+- Danh sách hiển thị thời lượng, kích thước, FPS, đường dẫn.
 
-1. Vào **Releases** của repository, tải `RandomVideoMixer-Windows.zip` nếu đã có release. Nếu chưa có, vào **Actions → Build Windows portable → Run workflow**, chọn `main`. Nếu muốn tạo release, tích publish và nhập tag `v1.3.0`. Sau khi build chạy thành công, mở lượt chạy đó và tải artifact `RandomVideoMixer-Windows`. Giải nén cho đến khi thấy thư mục chứa `RandomVideoMixer.exe`.
-2. Chạy `Setup-FFmpeg.bat` **một lần** để tải FFmpeg + FFprobe về thư mục `bin`. Cần Internet cho bước tải. Không cần quyền admin. Nếu đã cài FFmpeg trong PATH, có thể bỏ qua.
-3. Mở `RandomVideoMixer.exe`. Từ đây xử lý video offline. Trong tab Giới thiệu, chọn Kiểm tra FFmpeg/GPU để xác minh.
+- **Dùng ảnh làm video**: thêm JPG, PNG, WEBP, BMP, TIF chung với clip hoặc chỉ dùng ảnh. Chọn thời lượng mỗi ảnh (0,5–120 giây) và chuyển động: đứng yên, phóng to, thu nhỏ, lia 4 hướng, lia chéo, phóng to + lia, trôi bồng bềnh, nhịp thở, rung máy quay; ngẫu nhiên tất cả hoặc chỉ trong các kiểu bạn tích. Mỗi video có thể chọn kiểu riêng ở cột **Chuyển động** trong bảng ghép cặp hoặc ở Hàng đợi; không chọn thì lấy ngẫu nhiên.
+- **Xem thử sống**: hình thu nhỏ trong bảng ghép cặp chạy đúng chuyển động và **lớp phủ riêng** của từng dòng; rê chuột lên hình để xem bản lớn.
 
-> Đây là ứng dụng chưa ký số; bạn có thể gặp cảnh báo Windows SmartScreen. Chỉ chạy file bạn tin tưởng và tải từ repo của chính mình. Không vô hiệu hóa tính năng bảo mật Windows.
+### Cách tạo video
+- **Trộn ngẫu nhiên** (mặc định): mỗi video ghép từ nhiều clip/ảnh trong kho nguồn.
+- **Ghép cặp 1 ảnh + 1 bài nhạc**: mỗi dòng trong bảng là một video gồm ảnh, nhạc và **tên riêng**. Copy cột tên trong Excel / Google Sheets rồi bấm **Dán danh sách tên**, hoặc chọn một dòng và nhấn Ctrl+V để dán từ dòng đó. Bảng **tự xếp theo tên file** mỗi khi thêm ảnh/nhạc; tên dán vào trùng với tên ảnh hoặc nhạc sẽ tự vào đúng dòng. Bấm vào ô tên để gõ, Enter để xuống dòng dưới; nhấp đúp để đổi ảnh (chọn bằng hình) hoặc nhạc; kéo dòng để đổi thứ tự. Dòng thiếu ảnh/nhạc không được xuất; dòng thiếu tên hoặc trùng tên được tô đỏ.
 
-## Chạy mã nguồn / build riêng
+### Hiệu ứng video
+- **Lớp phủ**: tuyết rơi, bụi sáng vàng, lóa sáng ấm, hoặc **file của bạn** (MOV có nền trong suốt, video nền đen, ảnh PNG trong suốt); chỉnh độ đậm 10–100%, tự lặp hết video. File đã thêm được nhớ trong danh sách cho lần sau (app nhớ vị trí file, không sao chép).
+- **Tông màu**: ấm áp, lạnh, hoài cổ, điện ảnh. **Chuyển cảnh** giữa các clip: mờ qua đen, chớp trắng.
+- **Fade vào/ra**, độ sáng, tương phản, bão hòa, đen trắng, sepia, lật ngang, tối góc, làm nét, nhiễu phim, viền trắng.
+- **Xem thử** một khung hình ngay khi chỉnh.
+- Đặt hiệu ứng ở trang Tạo video, rồi đổi **hàng loạt** hoặc **riêng từng video** ở tab Hàng đợi (nhấp đúp vào dòng). Video đã xuất mà bị đổi hiệu ứng sẽ về trạng thái Chờ.
+- Có hiệu ứng thì không dùng được Fast Mix, nên xuất lâu hơn; lớp phủ và tông màu là nặng nhất.
 
-- Cài Python 3.12 64-bit từ https://www.python.org/downloads/windows/.
-- Giải nén hoặc clone repository. Chạy `Setup-FFmpeg.bat`, sau đó `Run-Source.bat` hoặc `py -3 main.py`.
-- Cài giao diện Qt: `py -3 -m pip install PySide6-Essentials==6.8.3` (Run-Source.bat sẽ tự cài nếu thiếu). Kéo thả đã tích hợp sẵn.
-- Để tự build exe portable: chạy `Build-Windows.bat`. Script cài build dependency và gọi PyInstaller. Thành phẩm trong `dist/RandomVideoMixer/`. **Giữ nguyên toàn bộ thư mục** khi chuyển máy.
-- Để kiểm thử: `python -m unittest discover -s tests -v`. Cần FFmpeg trong PATH để chạy các bài integration. Workflow Windows chạy các bài kiểm thử trước khi build. Với một tag mới dạng `v1.3.0`, workflow sẽ tạo release và đính kèm zip sau khi build thành công.
+### Nhạc nền
+- Thêm file / thư mục nhạc (MP3, WAV, FLAC, M4A, AAC, OGG, OPUS, WMA, AIFF, APE…), bỏ trùng, bỏ qua file lỗi.
+- Mỗi bài có **checkbox** (chọn bài nào sẽ xuất), **tìm kiếm**, **Chọn tất cả / Bỏ chọn tất cả theo bộ lọc**, nút **nghe thử** bằng trình phát mặc định.
+- Tùy chọn **Dùng nhạc nền**: tắt để xuất video không nhạc — danh sách nhạc vẫn được giữ nguyên và tự khôi phục khi bật lại.
 
-## Hướng dẫn sử dụng
+### Thời lượng & số lượng
+- **Theo từng bài nhạc**: mỗi video dài đúng bằng bài nhạc của nó (clip cuối được cắt cho vừa).
+- **Tùy chỉnh**: giờ / phút / giây (tới 24 giờ). Khi nhạc ngắn hơn thời lượng:
+  - **Lặp lại nhạc (Loop)**, hoặc
+  - **Để trống phần dư (Silence)**.
+- **Số phiên bản / bài** (1–100) khi có nhạc; **Số video** (1–5000) khi không nhạc.
 
-### 1. Chọn source video
+### Đặt tên file
+- **Theo tên file nhạc** (khi có nhạc), **Tự đánh số** (`Video_001`, `Video_002`…), hoặc **Nhập danh sách tên** (mỗi dòng một tên).
+  - Có nhạc + danh sách tên: cần đúng một tên cho mỗi bài đã chọn, theo thứ tự trong danh sách nhạc.
+  - Nhiều phiên bản (> 1, khi đặt tên theo tên nhạc): mỗi bản thêm `_01`, `_02`…; nếu chỉ 1 phiên bản thì giữ nguyên tên bài. Với cách đặt tên tự đánh số, các phiên bản được đánh số liên tiếp (`Video_001`, `Video_002`…).
+- **Tiền tố / Hậu tố** giữ nguyên văn (kể cả khoảng trắng, dấu câu, số thứ tự tự viết).
+- Tự thay ký tự cấm trong tên file Windows (`\ / : * ? " < > |`, ký tự điều khiển, khoảng trắng/dấu chấm cuối), tránh tên thiết bị dành riêng (`CON`, `PRN`, `AUX`, `NUL`, `COM1`…).
+- Tự **thêm hậu tố `(2)`, `(3)`…** khi tên trùng (không phân biệt hoa thường) giữa các video trong batch, với file đã có sẵn trong thư mục xuất, hoặc file đang có trong hàng đợi.
+- **Xem trước trực tiếp**: số video, tổng thời lượng, danh sách tên dự kiến, cảnh báo ngay khi cấu hình chưa hợp lệ.
 
-- Mục **Tạo video**, nhấn **+ File** để chọn một hoặc nhiều clip (Ctrl/Shift) hoặc **+ Thư mục** để thêm kho source.
-- Có thể thêm nhiều đường dẫn. Bật quét thư mục con nếu kho có nhiều cấp. File nguồn phổ biến: MP4, MOV, MKV, AVI, WebM, M4V, MTS, TS, WMV.
-- Đường dẫn trùng lặp chỉ quét một lần; file hỏng bị bỏ qua và ghi vào nhật ký. Output phải tách khỏi thư mục nguồn; có thể chọn thư mục con output nhưng sẽ bị loại khỏi lần quét.
-- Nếu chỉ có một source, bật lặp để tạo video dài. Khi đó không thể tránh lặp liền kề.
+### Random
+- **Normal**: xáo trộn mỗi video, mỗi clip chỉ xuất hiện một lần trong một vòng; hết kho thì tạo vòng xáo trộn mới.
+- **Smart**: ưu tiên clip có ít lượt dùng nhất (dựa trên `usage.json`, tùy chọn *Lưu lượt dùng clip cho chế độ Smart*).
+- **Unique**: dùng hết toàn bộ kho clip theo một thứ tự xáo trộn chung cho cả batch trước khi bắt đầu vòng mới.
+- **Lặp khi dùng hết kho**: khi tắt, batch không đủ clip sẽ báo lỗi rõ ràng ngay lúc lập kế hoạch.
+- **Không lặp clip liền kề**: tránh hai clip giống nhau đứng sát nhau (áp dụng khi kho có từ 2 clip trở lên).
 
-### 2. Chọn nhạc
-- Bật **Dùng nhạc nền**. Chọn **Thêm file** để chọn từng file hoặc nhiều file; **+ Thư mục** để quét kho. Kéo thả file hoặc thư mục vào vùng nhạc; nhấn ▶ để mở bài bằng trình phát mặc định.
-- Sau khi quét, cột Chọn hiển thị ô tích chọn, tên và thời lượng. Click vào cột Chọn để tích/bỏ tích; dùng ô tìm kiếm, chọn hoặc bỏ chọn tất cả kết quả lọc. Chỉ bài đã tích mới xuất.
-- MP3, WAV, FLAC, M4A, AAC, OGG, OPUS và một số định dạng khác được hỗ trợ tùy FFmpeg.
-- Nhạc mới thêm được chọn mặc định; bỏ chọn những bài không cần. Tắt nhạc nền để xuất không nhạc: toàn bộ phần chọn nhạc và các cài đặt chỉ dành cho nhạc sẽ mờ/khóa, danh sách đã chọn vẫn được giữ. App chuyển sang thời lượng tùy chỉnh; âm gốc của video vẫn tùy chọn độc lập trong Tùy chọn nâng cao.
+### Xuất video
+- **Kích thước**: 720p, 1080p, 1440p, 2160p, hoặc **Gốc** (theo clip đầu tiên của mỗi job).
+- **Tỷ lệ khung hình**: 16:9, 9:16, 1:1, 4:5, 3:4, 4:3, 21:9 hoặc **tùy chỉnh** rộng × cao (128–4096 px). Độ phân giải tính theo cạnh ngắn, ví dụ 9:16 ở 1080p là 1080×1920.
+- **FPS**: 24 / 25 / 30 / 50 / 60, hoặc **Gốc** (theo clip đầu tiên). Mặc định 1080p 30 FPS.
+- **Tỷ lệ khung khác** (không bao giờ kéo giãn méo hình):
+  - **Viền đen** (letterbox): giữ trọn hình, thêm viền.
+  - **Cắt đầy khung** (crop): phóng to kín khung, cắt phần thừa.
+  - **Nền mờ** (blur): giữ trọn hình, phần dư là nền mờ.
+- **Âm thanh**: tùy chọn **Giữ âm gốc của video** (mặc định tắt) với âm lượng gốc 0–200%, âm lượng nhạc 0–200%. Clip không có tiếng được chèn khoảng lặng để trộn đều. Có nhạc + tắt âm gốc: video chỉ có nhạc.
+- **Phương thức**:
+  - **Auto**: thử **Fast Mix** (nếu mọi clip đủ điều kiện) → **GPU** encoder đã kiểm tra hoạt động → **CPU libx264**.
+  - **Fast Mix**: ghép (concat) không mã hóa lại hình ảnh — rất nhanh, gần như không mất chất lượng. Yêu cầu mọi clip là H.264, cùng kích thước, cùng FPS, cùng SPS/PPS (extradata), MP4 và đang tắt *Giữ âm gốc*.
+  - **GPU Render**: NVIDIA NVENC (`h264_nvenc`), AMD AMF (`h264_amf`), Intel Quick Sync (`h264_qsv`) — có kiểm tra encode thử thực tế trước khi dùng.
+  - **CPU Render**: `libx264`, CRF 18, preset `veryfast` — chạy được trên mọi máy.
+- Video xuất: MP4 (H.264 + AAC 48 kHz stereo, `+faststart`).
+- **Cache chuẩn hóa**: mỗi clip được chuẩn hóa một lần theo (đường dẫn, kích thước, thời gian sửa, cấu hình, encoder) rồi tái sử dụng cho mọi video và lần xuất sau. Có thể xem dung lượng và **xóa cache** bất cứ lúc nào.
 
-### 3. Chọn thời lượng và số phiên bản
+### Hàng đợi
+- Bảng tiến độ từng video: thời lượng, số clip, phương thức thực tế (Fast Mix / CPU x264 / GPU cụ thể), thanh tiến độ, thời gian xử lý, dự kiến xong, trạng thái.
+- Tổng quan: số video, tổng thời lượng, số đã xong / lỗi, tổng thời gian đã chạy (cộng dồn qua các lần chạy), dự kiến còn lại.
+- **Chạy** (tự chạy lại các video chưa xong / bị lỗi), **Tạm dừng / Tiếp tục** (dừng sau khi video hiện tại xong), **Dừng** (hủy tiến trình FFmpeg hiện tại, xóa file tạm `.part`, giữ nguyên video đã xong), **Xóa hàng đợi**, **Mở thư mục xuất**, **Xuất log** (`.txt` gồm tổng quan, trạng thái từng video, cấu hình, nhật ký phiên và 150 dòng log engine cuối).
+- Video lỗi được đánh dấu đỏ kèm lý do; hàng đợi tiếp tục chạy các video kế tiếp.
+- Thông báo (toast Windows + nhấp nháy taskbar) khi hàng đợi hoàn tất — có thể tắt trong Cài đặt.
 
-- `music`: video dài theo từng bài đã chọn; clip cuối được cắt.
-- `custom`: nhập Giờ / Phút / Giây, tối đa 24 giờ. Nếu bài ngắn hơn, `Loop` lặp lại hoặc `Silence` để trống phần dư; bài dài hơn bị cắt ở thời lượng video.
-- Số phiên bản / bài: chọn 1 cho mỗi bài một video; chọn 3 cho 3 video khác nhau mỗi bài. Ví dụ 15 bài x 1 = 15 video. Không nhạc: nhập số video trực tiếp. Nếu chọn Nhập danh sách tên, số lượng tự đếm theo các dòng có tên, không dùng ô số phiên bản.
-- Tắt âm gốc mặc định, có thể bật giữ âm gốc và điều chỉnh âm lượng. Âm lượng music/source theo phần trăm.
+### Preset · Lịch sử · Cài đặt · Giới thiệu
+- **Preset**: lưu cấu hình hiện tại (không gồm danh sách file, thư mục xuất, giao diện), áp dụng, xóa; lưu trong `presets.json`.
+- **Lịch sử**: các video đã xuất thành công; mở video / mở thư mục; **Xóa lịch sử** không xóa video trên ổ đĩa.
+- **Cài đặt**: giao diện, màu nhấn, thông báo, cache chuẩn hóa, thống kê lượt dùng (đặt lại), thư mục dữ liệu, **xuất / nhập cấu hình JSON** (kèm preset).
+- **Giới thiệu**: hướng dẫn nhanh, **Kiểm tra FFmpeg/GPU** (phiên bản, danh sách encoder H.264, encode thử thật từng encoder), đường dẫn và dung lượng thư mục dữ liệu.
+- Lăn chuột trên hộp chọn (combo) / ô số chỉ cuộn trang, **không vô tình làm đổi giá trị**.
+- Tự động lưu cấu hình và danh sách nhạc/nguồn đã nạp; lần mở sau khôi phục nguyên trạng.
 
-### 4. Random (Tùy chọn nâng cao)
+---
 
-| Chế độ | Cách hoạt động |
+## 2. Cài đặt & chạy nhanh (Windows 10/11 64-bit)
+
+### Cách nhanh nhất
+1. Nhấp đúp **`Run-Source.bat`**.
+   - Tự tìm Python 3.10+ (ưu tiên `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`); nếu chưa có sẽ thử cài bằng `winget`.
+   - Tự cài `PySide6-Essentials` nếu còn thiếu (lần đầu cần Internet).
+   - Hỏi và tự tải FFmpeg vào `bin\` nếu chưa có.
+   - Mở ứng dụng.
+2. Hoặc chạy thủ công:
+   ```powershell
+   py -3.12 -m pip install -r requirements.txt
+   .\Setup-FFmpeg.bat
+   py -3.12 main.py
+   ```
+
+### Yêu cầu
+- Windows 10/11 x64.
+- Python 3.10+ (khuyến nghị 3.12) — chỉ cần khi chạy từ mã nguồn.
+- `PySide6-Essentials==6.8.3` (đã khai báo trong `requirements.txt`).
+- **FFmpeg + FFprobe**: đặt `ffmpeg.exe`, `ffprobe.exe` trong thư mục `bin\` cạnh ứng dụng, hoặc bất kỳ đâu trong `PATH`.
+  - `Setup-FFmpeg.bat` tải bản portable (BtbN `ffmpeg-master-latest-win64-gpl`, dự phòng gyan.dev essentials), giải nén và chép đúng 2 file vào `bin\`.
+
+> **Lưu ý về GPU**: máy cần driver đồ họa hỗ trợ NVENC / AMF / QSV. Không có GPU vẫn dùng bình thường với Fast Mix hoặc CPU. Xem kết quả chính xác ở **Giới thiệu → Kiểm tra FFmpeg/GPU**.
+
+---
+
+## 3. Hướng dẫn sử dụng
+
+1. **Nguồn video**: thêm clip ngắn (kéo thả hoặc `+ File` / `+ Thư mục`).
+2. **Nhạc nền**: thêm nhạc, tích chọn các bài muốn xuất (hoặc tắt *Dùng nhạc nền* để xuất video không nhạc).
+3. **Cấu hình**:
+   - Thời lượng: *Theo từng bài nhạc* (mặc định) hoặc *Tùy chỉnh*.
+   - Đặt tên: *Theo tên file nhạc* / *Tự đánh số* / *Nhập danh sách tên*; điền tiền tố, hậu tố nếu cần.
+   - Chọn thư mục **Lưu tại** (mặc định `output\` cạnh ứng dụng).
+   - Xem phần **Xem trước** để biết chắc số video và tên file.
+4. **Tùy chọn nâng cao** (bấm để mở): random, âm thanh, phương thức xử lý, kích thước / FPS / tỷ lệ khung, cache, thống kê Smart.
+5. Bấm **Xem trước / Lập hàng đợi** để đưa vào tab **Hàng đợi** rồi bấm **Chạy hàng đợi**, hoặc bấm thẳng **Bắt đầu xuất**.
+6. Theo dõi tiến độ trong tab **Hàng đợi**; có thể **Tạm dừng** (sau khi video hiện tại xong) hoặc **Dừng** (hủy video đang làm, giữ các video đã xong). Bấm **Chạy hàng đợi** lần nữa để làm tiếp các video còn dở / bị lỗi.
+
+### Mẹo chọn phương thức
+| Tình huống | Nên chọn |
 |---|---|
-| Normal | Xáo trộn riêng từng video, không lặp clip trong một vòng. |
-| Smart | Ưu tiên clip có ít lượt dùng nhất; thống kê lưu qua các batch nếu bật cài đặt. |
-| Unique | Dùng toàn kho chưa dùng trước khi bắt đầu vòng mới trong cùng batch. |
+| Clip đã cắt từ cùng một nguồn, cùng độ phân giải/FPS, không cần âm gốc | **Auto** (thường ra Fast Mix) hoặc **Fast Mix** |
+| Clip nhiều nguồn, nhiều kích thước/FPS, muốn nhanh | **Auto** / **GPU Render** (nếu máy có GPU hoạt động) |
+| Máy không có GPU hoặc cần độ tương thích cao nhất | **CPU Render** |
+| Muốn clip giữ nguyên khung hình, không bị cắt | Tỷ lệ khung **Viền đen** hoặc **Nền mờ** |
 
-**Lặp khi dùng hết kho**: nếu không bật, batch không đủ source sẽ báo lỗi khi lập kế hoạch. Không lặp liên tiếp nếu có lựa chọn khác trong vòng. Không đảm bảo mọi video có thứ tự khác nhau tuyệt đối hoặc đủ điều kiện kiếm tiền YouTube.
+---
 
-### 5. Phương thức xử lý (Tùy chọn nâng cao)
+## 4. Dữ liệu ứng dụng
 
-| Phương thức | Giải thích |
+Thư mục dữ liệu mặc định là `data\` cạnh ứng dụng (nếu không ghi được, ví dụ đặt trong `Program Files`, sẽ dùng `%LOCALAPPDATA%\VidMixStudio\data`). Có thể ép buộc bằng biến môi trường `VIDMIX_DATA_DIR`.
+
+| File / thư mục | Nội dung |
 |---|---|
-| Auto | Kiểm tra Fast Mix trước. Nếu không phù hợp, thử GPU thực tế; nếu không có/có lỗi lúc chuẩn hóa, dùng CPU. Fast Mix gặp lỗi sẽ thử CPU. |
-| Fast Mix | Ghép/remux H.264 tương thích không mã hóa lại hình ảnh. Nhanh, giữ chất lượng hình ảnh; cần chọn kích thước/FPS đúng source và tắt âm gốc. Cắt cuối theo gói video có thể lệch một số khung hình. |
-| GPU Render | Chọn NVIDIA NVENC, AMD AMF hoặc Intel Quick Sync hoạt động. Render bằng phần cứng, phù hợp khi source khác thông số. Nếu không hỗ trợ, chọn Auto. |
-| CPU Render | Dùng libx264, CRF 18, preset veryfast; tương thích rộng hơn, thường chậm hơn. |
+| `settings.json` | Toàn bộ cấu hình, giao diện, danh sách file nguồn / nhạc đã nạp, kích thước cửa sổ |
+| `presets.json` | Các preset cấu hình |
+| `history.json` | Lịch sử video đã xuất |
+| `usage.json` | Thống kê lượt dùng clip cho chế độ Smart |
+| `probe_cache.json` | Cache thông tin ffprobe |
+| `cache\` | Clip đã chuẩn hóa dùng lại giữa các lần xuất |
+| `logs\vidmix.log` | Nhật ký engine (lỗi, lệnh FFmpeg, thời gian xử lý) |
 
-Mặc định 1080p 30 FPS. Original lấy kích thước/FPS của source đầu tiên được chọn trong job; khi render, các clip khác được chuẩn hóa theo tùy chọn khung hình bên dưới, không bao giờ kéo giãn méo hình. Các preset 720p–4K dùng tỉ lệ 16:9. Cache chuẩn hóa theo đường dẫn, kích thước file, thời gian sửa file, cấu hình và bộ mã hóa; có thể tắt trong Tùy chọn nâng cao hoặc xóa trong Cài đặt. Cache cần dung lượng ổ đĩa.
+- **Sao lưu / chuyển máy**: sao chép cả thư mục `data\` (và `bin\` nếu chạy bản portable).
+- **Xuất / nhập cấu hình**: tab **Cài đặt** → file JSON (gồm cả preset).
+- **Nâng cấp phiên bản**: giữ lại `data\`, `bin\` và thay phần ứng dụng.
 
-**Khi video khác tỷ lệ khung** (trong thẻ Cấu hình video), ví dụ source 21:9 xuất ra 1080p 16:9:
+---
 
-| Tùy chọn | Kết quả |
+## 5. Đóng gói bản portable
+
+```powershell
+.\Build-Windows.bat
+# hoặc
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-windows.ps1
+```
+
+Kết quả:
+- `dist\VidMixStudio\VidMixStudio.exe` — bản portable (PyInstaller onedir; `assets\` và `bin\ffmpeg.exe`, `bin\ffprobe.exe` nằm trong `_internal\`, kèm tài liệu, `data\` và thư mục `output\` được tạo khi chạy).
+- `dist\VidMixStudio-1.11.0-win64.zip` — gói nén để chia sẻ.
+
+Kiểm tra nhanh bản đóng gói (chạy offscreen, không mở cửa sổ, ghi kết quả JSON, mã thoát 0 nếu đạt — kiểm tra tìm thấy FFmpeg/FFprobe trong gói, thử encoder thật, icon/asset và khởi tạo đủ 6 trang):
+
+```powershell
+.\dist\VidMixStudio\VidMixStudio.exe --self-test "$env:TEMP\vidmix_selftest.json"
+Get-Content "$env:TEMP\vidmix_selftest.json" -Encoding UTF8
+```
+
+Tùy chọn: `-SkipInstall` (không cài lại PyInstaller), `-SkipFfmpeg` (không tự tải FFmpeg), `-NoZip`.
+Yêu cầu: Python 3.12 + `pip install -r requirements-build.txt` (script tự cài nếu bỏ trống `-SkipInstall`).
+
+Workflow GitHub Actions **`.github/workflows/windows.yml`** tự động: cài phụ thuộc → chép FFmpeg vào `bin\` → chạy unit test + engine test + UI smoke test (offscreen, xuất video mẫu thật) → build → tải lên artifact `VidMixStudio-win64-portable`.
+
+---
+
+## 6. Kiểm thử
+
+```powershell
+# Toàn bộ unit test + test engine (cần FFmpeg trong bin\ hoặc PATH)
+python -m unittest discover -s tests -v
+
+# Chỉ test planner (không cần FFmpeg)
+python -m unittest tests.test_planner -v
+
+# Smoke test giao diện + xuất video thật ở chế độ offscreen
+$env:QT_QPA_PLATFORM="offscreen"; $env:QT_QPA_FONTDIR="C:\Windows\Fonts"
+python scripts\ui_smoke_test.py "$env:TEMP\vidmix_shots"
+
+# Kiểm tra nhanh không mở cửa sổ (dùng cho mã nguồn hoặc exe đã build)
+python main.py --self-test "$env:TEMP\vidmix_selftest.json"
+```
+
+- `tests\test_planner.py`: đặt tên, tiền/hậu tố, làm sạch tên, chống trùng, thời lượng, random Normal/Smart/Unique, loop, avoid-adjacent, lỗi lập kế hoạch.
+- `tests\test_engine.py`: sinh clip/nhạc tổng hợp bằng FFmpeg; kiểm tra probe/cache, Fast Mix (kể cả quy tắc từ chối), Auto, GPU thực tế nếu có, render CPU với 3 kiểu tỷ lệ khung, âm gốc + nhạc, loop/silence, cache, hủy giữa chừng và dọn file tạm.
+- `tests\test_workers.py`: luồng `ExportWorker` thật (QThread) — tạm dừng ở ranh giới video rồi tiếp tục, dừng giữa chừng giữ video đã xong và dọn `.part`, lỗi một video không chặn hàng đợi, dừng khi đang tạm dừng.
+- `tests\test_storage.py`: đọc/ghi settings (sửa giá trị sai, file hỏng), preset, lịch sử (giới hạn 500), usage, xuất/nhập cấu hình JSON, tiện ích thời lượng/dung lượng/làm sạch tên file/ghi JSON nguyên tử.
+- `scripts\ui_smoke_test.py`: dùng thư mục dữ liệu tạm, thêm nguồn/nhạc qua API giao diện, kiểm tra bật/tắt nhạc, xem trước, lập hàng đợi, xuất thật, lịch sử, preset, đổi theme, kiểm tra FFmpeg/GPU; lưu ảnh chụp màn hình để xem lại bố cục.
+
+---
+
+## 7. Cấu trúc mã nguồn
+
+```
+main.py                     Điểm khởi chạy
+vidmix/
+  config.py                 Hằng số, bảng màu, giá trị mặc định, đường dẫn dữ liệu
+  util.py                   Định dạng thời lượng/dung lượng, làm sạch tên file, mở Explorer
+  ffmpeg_tools.py           Tìm FFmpeg, probe media, ProbeCache, quét file, kiểm tra encoder, extradata hash
+  effects.py                Dữ liệu hiệu ứng + chuỗi filter FFmpeg
+  ui_effects.py             Bảng hiệu ứng, xem thử, hộp thoại ở Hàng đợi
+  planner.py                Lập danh sách job (tên, thời lượng) + chọn chuỗi clip (Normal/Smart/Unique)
+  engine.py                 Xuất video: Fast Mix, render GPU/CPU, chuẩn hóa + cache, trộn audio, hủy an toàn
+  workers.py                QThread: quét file, xuất hàng đợi, kiểm tra FFmpeg/GPU
+  storage.py                Đọc/ghi settings, preset, lịch sử, usage; xuất/nhập cấu hình
+  theme.py                  Tạo QSS theo theme + màu nhấn
+  widgets.py                Card, CollapsibleSection, DropListWidget, WheelGuard, nút bấm
+  ui_create.py              Trang Tạo video
+  ui_queue.py               Trang Hàng đợi
+  ui_misc.py                Trang Preset, Lịch sử, Cài đặt, Giới thiệu
+  app.py                    Cửa sổ chính, điều hướng, theme, tự lưu, thông báo, đóng ứng dụng
+assets/                     Icon ứng dụng + icon SVG cho QSS
+scripts/                    Script build, smoke test UI
+tests/                      Unit test + test engine
+Setup-FFmpeg.ps1/.bat       Tải FFmpeg portable vào bin\
+Run-Source.bat              Chạy từ mã nguồn (tự cài phụ thuộc)
+Build-Windows.bat           Đóng gói portable
+```
+
+---
+
+## 8. Xử lý sự cố
+
+| Hiện tượng | Cách xử lý |
 |---|---|
-| Viền đen (mặc định) | Giữ trọn hình, phần dư là viền đen. |
-| Cắt đầy khung | Phóng to kín khung, cắt phần thừa ở rìa (21:9 mất khoảng 1/4 chiều ngang). |
-| Nền mờ | Giữ trọn hình, phần dư là chính hình đó phóng to và làm mờ. Render chậm hơn. |
+| “Chưa tìm thấy FFmpeg/FFprobe” | Chạy `Setup-FFmpeg.bat` hoặc chép `ffmpeg.exe`, `ffprobe.exe` vào `bin\`; mở **Giới thiệu → Kiểm tra FFmpeg/GPU**. |
+| Fast Mix không dùng được | Đọc lý do trong cột/nhật ký (khác kích thước, FPS, extradata, có âm gốc…). Dùng **Auto** hoặc **CPU/GPU Render**; muốn Fast Mix phải chuẩn hóa clip về cùng H.264, cùng kích thước/FPS và tắt *Giữ âm gốc*. |
+| GPU encoder báo lỗi | Driver cũ hoặc GPU không hỗ trợ. Chạy lại **Kiểm tra FFmpeg/GPU**; chọn encoder khác hoặc dùng CPU. |
+| “Không đủ clip…” khi lập kế hoạch | Đang tắt *Lặp khi dùng hết kho* nhưng kho clip không đủ cho tổng thời lượng. Bật lặp hoặc thêm clip. |
+| Video xuất ra không có tiếng | Video không có nhạc và không bật *Giữ âm gốc*, hoặc tất cả clip nguồn đều không có tiếng. |
+| Tên file bị thêm `(2)` | Đã có file trùng tên trong thư mục xuất hoặc trong batch. Ứng dụng không ghi đè file cũ. |
+| Ứng dụng không lưu được cấu hình cạnh exe | Ứng dụng tự chuyển dữ liệu sang `%LOCALAPPDATA%\VidMixStudio\data` (xem đường dẫn thật ở **Cài đặt / Giới thiệu**). |
+| Máy không có Internet | Cài sẵn Python + `pip install -r requirements.txt` và chép tay FFmpeg vào `bin\`. Sau đó mọi tính năng chạy hoàn toàn offline. |
 
-Muốn giữ nguyên 21:9, chọn độ phân giải Gốc và chỉ dùng source cùng tỷ lệ.
+---
 
-### 6. Đặt tên và xuất video
+## 9. Giới hạn đã biết
 
-- **Theo tên file nhạc:** `Midnight Love.mp3` → `Midnight Love.mp4`. Nếu nhiều phiên bản của một bài, thêm _01, _02…
-- **Tự đánh số:** nhập số video (không nhạc) hoặc số phiên bản/bài (có nhạc), tạo Video_001, Video_002…
-- **Nhập danh sách tên:** dán mỗi dòng một tên, bỏ dòng trống, tự đếm số video. Nếu có nhạc, nhập đúng một tên cho mỗi bài đã chọn, theo thứ tự danh sách nhạc (từ trên xuống).
-- Tiền tố/hậu tố là hai ô độc lập, để trống nếu không dùng. App nối nguyên văn với tên, không tự thêm dấu gạch ngang hoặc khoảng trắng. Ví dụ tiền tố `01. ` + tên `Midnight Love` + hậu tố ` (Remix)` → `01. Midnight Love (Remix).mp4`. Ký tự không hợp lệ trên Windows được đổi thành dấu gạch dưới; trùng tên được thêm số để không ghi đè.
-- Tên xem trước và số video/thời lượng cập nhật trực tiếp.
-- Chọn thư mục lưu. **Xem trước / lập hàng đợi** để kiểm tra tên, thời lượng và số clip; **Chạy hàng đợi** hoặc **Bắt đầu xuất** để xử lý.
-- Hàng đợi hiển thị tiến độ và lỗi từng video. **Phương thức** là bộ mã hóa thực tế (Fast Mix, GPU NVIDIA/AMD/Intel QSV hoặc CPU x264), cập nhật nếu Auto đổi bộ mã hóa. **TG xử lý** và **Dự kiến xong** có dấu ~ khi đang ước tính, chuyển sang thời gian và giờ thực tế khi đã xong. Phần tổng kết giữ thời gian đã chạy của cả hàng đợi (gồm thời gian tạm dừng và các lượt chạy lại trong cùng hàng đợi). Dự báo tự cập nhật dựa trên tốc độ các job, chưa có số cho đến khi đủ dữ liệu; thời gian có thể thay đổi vì cache, source và phần cứng. Tạm dừng tại ranh giới tác vụ FFmpeg; Dừng hủy tiến trình FFmpeg, dọn file tạm, giữ video đã hoàn thành. Bấm Chạy hàng đợi để thử lại các job chưa hoàn thành trong phiên.
-- Xuất tuần tự 1 video/lần. Bạn có thể thu nhỏ cửa sổ hoặc làm việc khác trong lúc xuất. Không tắt máy hay đóng app khi đang xuất.
+- Chỉ xuất MP4 (H.264 + AAC); chuyển cảnh chưa có kiểu chồng hình (crossfade); chưa có nhạc nền thứ hai, phụ đề hay overlay chữ.
+- Chế độ Smart chỉ chính xác khi bật *Lưu lượt dùng clip cho chế độ Smart* (mặc định tắt).
+- Fast Mix phụ thuộc hoàn toàn vào việc các clip có cùng tham số mã hóa; nếu không, engine tự chuyển sang render.
+- Thống kê ETA mang tính ước lượng theo tốc độ các video đã xong.
+- Bản build chưa ký số (SmartScreen có thể cảnh báo lần đầu chạy).
+- Giao diện tiếng Việt; chưa có bản dịch ngôn ngữ khác.
 
-### 7. Cài đặt, preset, lịch sử
-- Light / Dark / System theo Windows, 7 màu chủ đạo. Mặc định Dark (xanh lá Emerald); nâng cấp từ bản cũ chuyển sang xanh lá nhưng giữ chế độ sáng/tối đã lưu. Sau đó có thể chọn màu bất kỳ và app ghi nhớ. Giao diện tiếng Việt; các tên mode tiếng Anh có chú thích. Nút Giao diện ở góc phải cho phép đổi nhanh giữa tối, sáng và hệ thống.
-- Tự động lưu cấu hình mới nhất và danh sách nhạc được chọn, tùy chỉnh thông báo, cache, lịch sử.
-- Tab Preset: lưu bộ cài đặt theo kênh, sau đó chọn Áp dụng.
-- Tab Lịch sử: xem / mở video đã hoàn thành. Xóa lịch sử không xóa video.
-- Tab Giới thiệu: thông tin phiên bản, hướng dẫn, kiểm tra bộ mã hóa CPU/GPU, đường dẫn thư mục data và dung lượng.
-- Thư mục `data` cạnh ứng dụng chứa settings.json, presets.json, history.json, usage.json, cache/. Nếu không ghi được, ứng dụng dùng LOCALAPPDATA. Khi nâng cấp, giữ lại data/ và bin/. Xuất/nhập cấu hình JSON trong tab Cài đặt để sao lưu.
+---
 
-## Giới hạn & xử lý lỗi
+## 10. Giấy phép & ghi công
 
-- Nếu chưa có FFmpeg/FFprobe: chạy Setup-FFmpeg hoặc đặt executable vào bin/. Nếu tải thất bại, cài FFmpeg từ https://ffmpeg.org/download.html.
-- GPU không hoạt động: cập nhật driver hoặc dùng CPU Render. Có encoder trong danh sách FFmpeg không đồng nghĩa card hỗ trợ; app kiểm tra bằng encode thử.
-- Nếu Fast Mix báo lỗi, dùng Auto/CPU. Fast Mix chỉ cho các video có metadata H.264 tương đồng và có extradata hash trùng nhau. Các đặc điểm video bất thường (VFR, timestamp lỗi, file hỏng) vẫn có thể làm FFmpeg lỗi.
-- Hãy để đủ không gian ổ đĩa cho file tạm, cache và file output; dùng SSD khi có thể. App không cam kết tốc độ hay kết quả bit chính xác ở mức khung hình; kiểm tra thành phẩm trước khi đăng.
-- V1 không lưu hàng đợi đang chạy sau khi đóng app, không có xử lý song song, khay hệ thống riêng, thông báo âm thanh hay bản dịch UI tiếng Anh hoàn chỉnh. Khi cần tiếp tục, chọn lại batch và kiểm tra các video đã xong.
-- App không tự đăng YouTube; dùng source/nhạc mà bạn có quyền sử dụng.
-- Hỗ trợ: xuất log từ tab Hàng đợi, gửi kèm lỗi và thông số phần cứng; không gửi file nhạc/video nhạy cảm khi chưa cần.
-
-## Cấu trúc mã nguồn
-
-- `main.py`: mở GUI
-- `rvm/app.py`: giao diện, nhạc, cài đặt, hàng đợi, preset
-- `rvm/engine.py`: FFprobe, random planner, FFmpeg, cache, xuất video
-- `tests/test_engine.py`: kiểm thử đơn vị và integration với clip/nhạc tổng hợp
-- `scripts/build-windows.ps1`: build portable
-- `.github/workflows/windows.yml`: GitHub Actions build và release
-- `THIRD_PARTY_NOTICES.md`: giấy phép thư viện
-
-## Privacy
-Mọi xử lý diễn ra cục bộ. Chỉ bước thiết lập FFmpeg hoặc build dependency cần kết nối mạng. Không tự gửi nhật ký, source, file thành phẩm hoặc thông tin máy ra ngoài.
-
-### Nâng cấp từ bản cũ
-Giải nén ZIP mới vào một thư mục riêng. Sao chép thư mục `data` (nếu có) và `bin` từ bản cũ sang thư mục có EXE mới để giữ cài đặt, preset, lịch sử và FFmpeg. Không sao chép EXE hay thư mục `_internal` cũ. Có thể xóa cache cũ trong Cài đặt nếu cần.
+Mã nguồn VidMix Studio phát hành theo giấy phép MIT (xem `LICENSE`). Xem `THIRD_PARTY_NOTICES.md` để biết chi tiết các thành phần bên thứ ba: PySide6/Qt, FFmpeg, PyInstaller và ý tưởng ban đầu từ Random Video Mixer (bản cũ của repository này).
